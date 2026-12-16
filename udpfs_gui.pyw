@@ -263,6 +263,20 @@ def add_firewall_rule(python_exe, extra=()):
 # xeRAbora, the RetroAchievements client (github.com/hacan359/xerabora)
 
 XERA_UI_PORTS = range(18280, 18285)   # it takes the first free one of these
+UDPFS_PORT = 0xF5F6                   # the server's discovery port
+
+
+def udpfs_port_free():
+    """xeRAbora 2.6 serves disc images over UDPFS itself and takes this
+    port if it starts first; then our server cannot."""
+    t = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        t.bind(("", UDPFS_PORT))
+        return True
+    except OSError:
+        return False
+    finally:
+        t.close()
 XERA_RELEASE = "https://github.com/hacan359/xerabora/releases/latest/download/"
 XERA_PAGE = "https://github.com/hacan359/xerabora/releases/latest"
 
@@ -423,6 +437,7 @@ class App:
         self.started_at = 0.0
         self.stopping = False
         self.xproc = None            # xeRAbora started by this window
+        self.xera_after_bind = False # start xeRAbora once the server holds its port
         self.xport = 0               # its page port once it answers
         self.xstate = None
         self.xstopping = False
@@ -743,6 +758,19 @@ class App:
             self.s["server"] = server
             save_settings(self.s)
 
+        # xeRAbora started first would hold the UDPFS port: stop it, and
+        # start it again once the server has the port.
+        restart_xera = False
+        if not udpfs_port_free() and (self.xproc is not None or xera_state(XERA_UI_PORTS)[1] is not None):
+            self.write_log("Stopping xeRAbora for a moment: it was holding the UDPFS port. "
+                           "It starts again after the server.", "ra")
+            self.xera_stop(wait=True)
+            for _ in range(50):
+                if udpfs_port_free():
+                    break
+                time.sleep(0.1)
+            restart_xera = True
+
         args = [console_python(), "-u", server]
         if self.s["mode"] == "folder":
             if not os.path.isdir(self.s["folder"]):
@@ -786,8 +814,8 @@ class App:
         for w in self.inputs:
             w.configure(state="disabled")
         self._set_status("Waiting for the PS2...", "#d29922")
-        if self.xera_auto.get() and self.xproc is None and not self.xport:
-            self.xera_start(quiet=True)
+        # xeRAbora waits until the server holds its port (see _on_line).
+        self.xera_after_bind = restart_xera or (self.xera_auto.get() and self.xproc is None and not self.xport)
 
     def stop(self):
         if self.proc is None:
@@ -880,11 +908,18 @@ class App:
             line = line + "   (PS2 found the server)"
         if line.strip():
             self.write_log(line, tag)
-        if "address already in use" in low or "winerror 10048" in low or "errno 98" in low:
-            self.write_log("Another server is already using the port. Close it (or the other window) first.", "err")
+        if "discovery bind:" in low and self.xera_after_bind:
+            self.xera_after_bind = False
+            if self.xproc is None and xera_state(XERA_UI_PORTS)[1] is None:
+                self.xera_start(quiet=True)
+        if "address already in use" in low or "winerror 10048" in low or "errno 98" in low or "errno 48" in low:
+            self.write_log("Another program is using the UDPFS port: another UDPFS Server, or a "
+                           "xeRAbora started outside this window (it serves games itself since 2.6). "
+                           "Quit it, then press Start.", "err")
 
     def _on_exit(self, code):
         self.proc = None
+        self.xera_after_bind = False
         self.start_btn.configure(text="Start")
         self.rate.configure(text="")
         self.on_mode()
