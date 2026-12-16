@@ -77,6 +77,12 @@ launcher):
 
     ./build.sh      # -> dist/UDPFS-Server-windows.zip, dist/UDPFS-Server-mac.zip
 
+Or let GitHub make a release: Actions › Release › Run workflow, with a
+tag such as `v1.1`. It builds both apps, OPL-RA with UDPFS from the
+`udpfs` branch of [our Open-PS2-Loader](https://github.com/croissantpigbear/Open-PS2-Loader)
+and the two themes, and attaches them all. Running it again with the
+same tag replaces that release.
+
 ## Credits
 
 - [Open PS2 Loader](https://github.com/ps2homebrew/Open-PS2-Loader), and

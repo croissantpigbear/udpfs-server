@@ -1,0 +1,128 @@
+# Run by hand (Actions > Release > Run workflow) with a tag such as v1.1,
+# or push the tag. GitHub builds UDPFS Server and OPL Library for Windows
+# and Mac, OPL-RA with UDPFS from croissantpigbear/Open-PS2-Loader (branch
+# udpfs, or the one given) and the two themes, and publishes them as a
+# release. Running it again with the same tag replaces that release.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to release, such as v1.1 (it is created if it does not exist)"
+        required: true
+      opl_ref:
+        description: "Open-PS2-Loader branch, tag or commit for the ELF"
+        required: false
+        default: udpfs
+
+permissions:
+  contents: write
+
+env:
+  TAG: ${{ github.event.inputs.tag || github.ref_name }}
+  OPL_REF: ${{ github.event.inputs.opl_ref || 'udpfs' }}
+
+jobs:
+  opl:
+    runs-on: ubuntu-latest
+    container: ghcr.io/ps2homebrew/ps2homebrew:main
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: croissantpigbear/Open-PS2-Loader
+          ref: ${{ env.OPL_REF }}
+          fetch-depth: 0
+      - name: Build OPL-RA with UDPFS
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          make clean
+          make
+          mkdir out
+          cp OPNPS2LD.ELF out/OPL-RA-udpfs.ELF
+          git log -1 --format='%h' > out/opl-commit.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opl
+          path: out/
+
+  themes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build the two themes
+        run: |
+          pip install pillow
+          python3 themes/make_theme.py out themes/fonts
+          python3 themes/make_shelf.py out themes/fonts
+          cd out
+          zip -qr ../thm_TrophyNight.zip thm_TrophyNight
+          zip -qr ../thm_Shelf.zip thm_Shelf
+      - uses: actions/upload-artifact@v4
+        with:
+          name: themes
+          path: thm_*.zip
+
+  apps:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tools for the launchers and the Mac signature
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q gcc-mingw-w64-x86-64 binutils-mingw-w64-x86-64 llvm zip
+          pip install ziglang
+          V=0.29.0
+          curl -fsSL -o rc.tgz "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F$V/apple-codesign-$V-x86_64-unknown-linux-musl.tar.gz"
+          tar xzf rc.tgz
+          sudo cp apple-codesign-$V-x86_64-unknown-linux-musl/rcodesign /usr/local/bin/
+          rm -rf rc.tgz apple-codesign-*
+      - name: Build UDPFS Server for Windows and Mac
+        run: ./build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apps
+          path: dist/*.zip
+
+  release:
+    needs: [opl, themes, apps]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: built
+          merge-multiple: true
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          OPL_COMMIT=$(cat built/opl-commit.txt)
+          cat > notes.md <<'NOTES'
+          PS2 games from a folder on your PC or Mac, over the network, with RetroAchievements.
+
+          **Downloads**
+          - `OPL-RA-udpfs.ELF`: OPL-RA with UDPFS ([source](https://github.com/croissantpigbear/Open-PS2-Loader/tree/OPL_COMMIT), built from OPL_COMMIT). Put it on the PS2 and launch it like any OPL.
+          - `UDPFS-Server-windows.zip`: UDPFS Server and OPL Library for Windows, Python included. Unzip and run `UDPFS Server.exe`.
+          - `UDPFS-Server-mac.zip`: the same for macOS (Intel and Apple silicon). Move both apps to Applications; the first time, right-click › Open.
+          - `thm_TrophyNight.zip`, `thm_Shelf.zip`: two themes for this OPL build. Unzip to the root of your OPL folder and choose them in Display settings.
+
+          **UDPFS Server**: pick your OPL folder (DVD, CD, CFG, ART, VMC...) and press Start. ISO, ZSO and CSO games; restarts of the server are picked up by OPL, even mid-game. Runs [xeRAbora](https://github.com/hacan359/xerabora) alongside for RetroAchievements.
+
+          **OPL Library**: rename games, edit game info by hand or fetch it (PS2 OPL CFG Database, then the libretro database for what it lacks), check games against Redump, compress ISOs to ZSO.
+
+          Built on Open PS2 Loader, hacan359's OPL-RA and Rick Gaiser's Neutrino; see the README for credits.
+          NOTES
+          sed -i 's/^          //; s/OPL_COMMIT/'"$OPL_COMMIT"'/g' notes.md
+          gh release view "$TAG" >/dev/null 2>&1 && gh release delete "$TAG" --yes
+          gh release create "$TAG" --title "UDPFS Server $TAG" --notes-file notes.md \
+            built/OPL-RA-udpfs.ELF built/UDPFS-Server-windows.zip built/UDPFS-Server-mac.zip \
+            built/thm_TrophyNight.zip built/thm_Shelf.zip
