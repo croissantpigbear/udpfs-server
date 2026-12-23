@@ -202,6 +202,9 @@ def loading(frame):
     return finish(im, 32, 32)
 
 
+# "RA 12/76", how far the player is in the selected game, stands under the
+# name (RACountText, main16), so the list of names goes without it (ra_count=0).
+# Both need OPL-RA-udpfs of 23 December 2026 or newer; an older one shows no count.
 CFG = f"""# Trophy Night - an OPL-RA theme. 640x448 layout.
 # Fonts: Inter (SIL OFL, rsms/inter), Chakra Petch (SIL OFL, Cadson Demak).
 use_default=0
@@ -231,6 +234,7 @@ main1:
 	y={LIST['y']}
 	width={LIST['w']}
 	height={LIST['rows'] * 19}
+	ra_count=0
 main2:
 	type=MenuText
 	aligned=0
@@ -261,7 +265,7 @@ main5:
 	x={SIDE_X}
 	y=88
 	width={612 - SIDE_X}
-	height=66
+	height=52
 	wrap=1
 	font=2
 	color={hexc(WHITE)}
@@ -269,7 +273,7 @@ main6:
 	type=ItemText
 	aligned=0
 	x={SIDE_X}
-	y=164
+	y=168
 	font=3
 	color={hexc(MUTED)}
 main7:
@@ -278,7 +282,7 @@ main7:
 	display=2
 	aligned=0
 	x={SIDE_X}
-	y=184
+	y=188
 	font=3
 	color={hexc(MUTED)}
 main8:
@@ -341,6 +345,13 @@ main15:
 	y=26
 	width=24
 	height=24
+main16:
+	type=RACountText
+	aligned=0
+	x={SIDE_X}
+	y=145
+	font=2
+	color={hexc(GOLD)}
 
 info0:
 	type=Background
@@ -528,6 +539,9 @@ def build():
                 "Needs the OPL-RA-udpfs build of 29 Oct 2026 or newer. Older OPL builds\n"
                 "have a bug in the 'Files found' counter (GameCountText) that makes a\n"
                 "game launch hang at 'Loading config' with this theme.\n\n"
+                "The line RA 12/76 under a game's name, how many of its achievements you\n"
+                "have, needs the build of 23 Dec 2026 or newer (udpfs-v1.2) and our xeRAbora:\n"
+                "https://github.com/croissantpigbear/xerabora\n\n"
                 "Fonts: Inter and Chakra Petch, both under the SIL Open Font License\n"
                 "(Inter-LICENSE.txt, ChakraPetch-OFL.txt).\n")
 
@@ -556,8 +570,9 @@ def preview(path):
     m = Image.open(os.path.join(THM, "ra_mark.png")).resize((26 * k, 26 * k), Image.LANCZOS)
     bg.alpha_composite(m, (cx + (COVER["w"] - 30) * k, cy + 4 * k))
     d.text((SIDE_X * k, 88 * k), "007 - Nightfire", font=f2, fill=WHITE)
-    d.text((SIDE_X * k, 164 * k), "SLUS_205.79", font=f3, fill=MUTED)
-    d.text((SIDE_X * k, 184 * k), "2324 MiB", font=f3, fill=MUTED)
+    d.text((SIDE_X * k, 145 * k), "RA 12/76", font=f2, fill=GOLD)
+    d.text((SIDE_X * k, 168 * k), "SLUS_205.79", font=f3, fill=MUTED)
+    d.text((SIDE_X * k, 188 * k), "2324 MiB", font=f3, fill=MUTED)
     for j, n in enumerate(("ZSO", "DVD")):
         c = Image.open(os.path.join(THM, f"{n}_{'#Format' if n == 'ZSO' else '#Media'}.png")).resize((48 * k, 24 * k), Image.LANCZOS)
         bg.alpha_composite(c, ((SIDE_X + 54 * j) * k, 210 * k))

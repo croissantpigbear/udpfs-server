@@ -218,6 +218,13 @@ main13:
 	y=30
 	width=24
 	height=24
+main14:
+	type=RACountText
+	aligned=0
+	x=44
+	y=380
+	font=3
+	color=#5FD3B0
 """
 
 # The info screen: Trophy Night's, in this palette
@@ -281,6 +288,9 @@ def build():
                 "Install: copy this folder (thm_Shelf) into the THM folder of your OPL device,\n"
                 "e.g. E:\\PS2\\THM\\thm_Shelf. In OPL: Settings > Display settings > Theme > Shelf,\n"
                 "then save settings and restart OPL.\n\n"
+                "RA 12/76, how many of a game's achievements you have, needs the build of\n"
+                "23 Dec 2026 or newer (udpfs-v1.2) and our xeRAbora:\n"
+                "https://github.com/croissantpigbear/xerabora\n\n"
                 "Fonts: Barlow and Barlow Condensed, SIL Open Font License (Barlow-OFL.txt).\n")
 
 
