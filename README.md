@@ -79,7 +79,7 @@ launcher):
 
 Or let GitHub make a release: Actions › Release › Run workflow, with a
 tag such as `v1.1`. It builds both apps, OPL-RA with UDPFS from the
-`udpfs` branch of [our Open-PS2-Loader](https://github.com/croissantpigbear/Open-PS2-Loader)
+`udpfs` branch of [this Open-PS2-Loader fork](https://github.com/croissantpigbear/Open-PS2-Loader)
 and the two themes, and attaches them all. Running it again with the
 same tag replaces that release.
 

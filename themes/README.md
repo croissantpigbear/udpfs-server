@@ -3,9 +3,9 @@
 Scripts that build the two themes attached to the releases (Python 3 +
 Pillow). Both need the UDPFS build of OPL-RA: Shelf uses its CoverRow
 element and horizontal list, Trophy Night its `#Format` and `#LongName`.
-Both show "RA 12/76", how many of a game's achievements you have, with the
-`RACountText` element. That needs OPL-RA-udpfs from udpfs-v1.2 on and
-[our xeRAbora](https://github.com/croissantpigbear/xerabora); without them
+Both show an achievement count, how many of a game's achievements you have, with
+the `RACountText` element. That needs OPL-RA-udpfs from udpfs-v1.2 on and
+[this xeRAbora fork](https://github.com/croissantpigbear/xerabora); without them
 nothing shows there.
 
     python3 make_theme.py OUT_DIR FONTS_DIR    # -> OUT_DIR/thm_TrophyNight

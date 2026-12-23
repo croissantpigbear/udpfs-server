@@ -202,7 +202,7 @@ def loading(frame):
     return finish(im, 32, 32)
 
 
-# "RA 12/76", how far the player is in the selected game, stands under the
+# The achievement count of the selected game ("RA 12/76") stands under the
 # name (RACountText, main16), so the list of names goes without it (ra_count=0).
 # Both need OPL-RA-udpfs of 23 December 2026 or newer; an older one shows no count.
 CFG = f"""# Trophy Night - an OPL-RA theme. 640x448 layout.
@@ -539,8 +539,8 @@ def build():
                 "Needs the OPL-RA-udpfs build of 29 Oct 2026 or newer. Older OPL builds\n"
                 "have a bug in the 'Files found' counter (GameCountText) that makes a\n"
                 "game launch hang at 'Loading config' with this theme.\n\n"
-                "The line RA 12/76 under a game's name, how many of its achievements you\n"
-                "have, needs the build of 23 Dec 2026 or newer (udpfs-v1.2) and our xeRAbora:\n"
+                "The achievement count under a game's name needs the build of 23 Dec 2026 or\n"
+                "newer (udpfs-v1.2) and this xeRAbora fork:\n"
                 "https://github.com/croissantpigbear/xerabora\n\n"
                 "Fonts: Inter and Chakra Petch, both under the SIL Open Font License\n"
                 "(Inter-LICENSE.txt, ChakraPetch-OFL.txt).\n")
