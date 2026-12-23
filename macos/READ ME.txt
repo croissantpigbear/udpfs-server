@@ -38,6 +38,9 @@ all games when none are ticked.
 RetroAchievements: the window also runs xeRAbora. It finds xerabora in
 Downloads or on the Desktop, or press Download in the RetroAchievements
 box. With "Start xeRAbora with the server" ticked, Start runs both.
+The achievement count in OPL's games list needs the xeRAbora that Download
+gets. If you have an older one, press Download once. Then, on xeRAbora's page,
+under SETTINGS, save your Web API key and choose the folder with your games.
 
 The dot turns green when the PS2 talks to the server. Keep the app open
 while you play. "Open at login" starts it minimized and already serving.

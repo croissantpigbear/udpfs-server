@@ -20,6 +20,7 @@ Command line:
 import json
 import urllib.request
 import webbrowser
+import zipfile
 import plistlib
 import shlex
 import os
@@ -260,7 +261,9 @@ def add_firewall_rule(python_exe, extra=()):
 
 
 # --------------------------------------------------------------------------
-# xeRAbora, the RetroAchievements client (github.com/hacan359/xerabora)
+# xeRAbora, the RetroAchievements client by hacan359. Download gets the fork
+# that goes with OPL-RA-udpfs (achievement count, longer sets); hacan359's own
+# (github.com/hacan359/xerabora) works too, without those.
 
 XERA_UI_PORTS = range(18280, 18285)   # it takes the first free one of these
 UDPFS_PORT = 0xF5F6                   # the server's discovery port
@@ -277,17 +280,25 @@ def udpfs_port_free():
         return False
     finally:
         t.close()
-XERA_RELEASE = "https://github.com/hacan359/xerabora/releases/latest/download/"
-XERA_PAGE = "https://github.com/hacan359/xerabora/releases/latest"
+
+
+XERA_RELEASE = "https://github.com/croissantpigbear/xerabora/releases/latest/download/"
+XERA_PAGE = "https://github.com/croissantpigbear/xerabora/releases/latest"
 
 
 def xera_file_name():
     if IS_WINDOWS:
         return "xerabora.exe"
     if IS_MAC:
-        return "xerabora-macos"
+        return "xerabora"
     import platform
     return "xerabora-linux-aarch64" if platform.machine() in ("aarch64", "arm64") else "xerabora-linux-x86_64"
+
+
+def xera_asset_name():
+    """The file on the releases page: the program itself, or for a Mac a zip
+    with it."""
+    return "xerabora-macos.zip" if IS_MAC else xera_file_name()
 
 
 def xera_download_dir():
@@ -300,17 +311,19 @@ def find_xerabora(configured):
     Desktop, Applications)."""
     if configured and os.path.isfile(configured):
         return configured
-    name = xera_file_name()
+    # hacan359's Mac program is called xerabora-macos.
+    names = [xera_file_name()] + (["xerabora-macos"] if IS_MAC else [])
     home = os.path.expanduser("~")
     up = os.path.dirname(HERE)
     places = [HERE, up, os.path.dirname(up), xera_download_dir(),
               os.path.join(home, "Downloads"), os.path.join(home, "Desktop"), home]
     if IS_MAC:
         places += ["/Applications", os.path.join(home, "Applications")]
-    for d in places:
-        p = os.path.join(d, name)
-        if os.path.isfile(p):
-            return p
+    for name in names:
+        for d in places:
+            p = os.path.join(d, name)
+            if os.path.isfile(p):
+                return p
     if IS_WINDOWS:
         # Browsers save a second download as "xerabora (1).exe".
         for d in places[3:6]:
@@ -346,7 +359,8 @@ def xera_quit(port):
 
 
 def download_file(url, dest):
-    """urllib first; the system curl (Windows 10+, macOS) when Python's
+    """Downloads a program; from a .zip, the file in it called as dest is.
+    urllib first; the system curl (Windows 10+, macOS) when Python's
     TLS has no certificate store to check GitHub with."""
     tmp = dest + ".part"
     os.makedirs(os.path.dirname(dest), exist_ok=True)
@@ -363,6 +377,15 @@ def download_file(url, dest):
     if os.path.getsize(tmp) < 100000:
         os.remove(tmp)
         raise OSError("the download is too small to be xeRAbora")
+    if url.endswith(".zip"):
+        packed, tmp = tmp, dest + ".new"
+        try:
+            with zipfile.ZipFile(packed) as z, z.open(os.path.basename(dest)) as r, open(tmp, "wb") as f:
+                shutil.copyfileobj(r, f)
+        except (KeyError, zipfile.BadZipFile) as e:
+            raise OSError(f"the download is not what it should be: {e}")
+        finally:
+            os.remove(packed)
     os.replace(tmp, dest)
     if not IS_WINDOWS:
         os.chmod(dest, 0o755)
@@ -1039,7 +1062,7 @@ class App:
 
         def work():
             try:
-                download_file(XERA_RELEASE + xera_file_name(), dest)
+                download_file(XERA_RELEASE + xera_asset_name(), dest)
                 self.q.put(("xdl", (True, dest)))
             except Exception as e:
                 self.q.put(("xdl", (False, str(e))))

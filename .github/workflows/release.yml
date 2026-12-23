@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Tag to release, such as v1.1 (it is created if it does not exist)"
+        description: "Tag to release, such as v1.3 (it is created if it does not exist)"
         required: true
       opl_ref:
         description: "Open-PS2-Loader branch, tag or commit for the ELF"
@@ -109,20 +109,30 @@ jobs:
           cat > notes.md <<'NOTES'
           PS2 games from a folder on your PC or Mac, over the network, with RetroAchievements.
 
+          ![The achievement count in OPL's games list](https://raw.githubusercontent.com/croissantpigbear/open-ps2-loader/udpfs/gfx/achievement-count.jpg)
+
+          **New in v1.3**
+          - The new OPL-RA with UDPFS: more achievements can unlock, large sets are followed every frame, and the games list shows an achievement count. [Details](https://github.com/croissantpigbear/open-ps2-loader/releases/tag/udpfs-v1.2)
+          - Both themes show the achievement count.
+          - Download in the RetroAchievements box gets the xeRAbora that goes with it. **If you have used UDPFS Server before, press Download once.** Then, on xeRAbora's page under SETTINGS, save your Web API key and choose the folder with your games.
+          - For a game you had checked before, run "RA: check game support" once more.
+
+          Much of this was first made for the Wii, in [USB Loader GX RA](https://github.com/croissantpigbear/usbloadergx-ra), and is now being applied to the PS2.
+
           **Downloads**
           - `OPL-RA-udpfs.ELF`: OPL-RA with UDPFS ([source](https://github.com/croissantpigbear/Open-PS2-Loader/tree/OPL_COMMIT), built from OPL_COMMIT). Put it on the PS2 and launch it like any OPL.
           - `UDPFS-Server-windows.zip`: UDPFS Server and OPL Library for Windows, Python included. Unzip and run `UDPFS Server.exe`.
           - `UDPFS-Server-mac.zip`: the same for macOS (Intel and Apple silicon). Move both apps to Applications; the first time, right-click › Open.
-          - `thm_TrophyNight.zip`, `thm_Shelf.zip`: two themes for this OPL build. Unzip to the root of your OPL folder and choose them in Display settings.
+          - `thm_TrophyNight.zip`, `thm_Shelf.zip`: two themes for this OPL build. Unzip to the THM folder of your OPL folder and choose them in Display settings.
 
-          **UDPFS Server**: pick your OPL folder (DVD, CD, CFG, ART, VMC...) and press Start. ISO, ZSO and CSO games; restarts of the server are picked up by OPL, even mid-game. Runs [xeRAbora](https://github.com/hacan359/xerabora) alongside for RetroAchievements.
+          **UDPFS Server**: pick your OPL folder (DVD, CD, CFG, ART, VMC...) and press Start. ISO, ZSO and CSO games; restarts of the server are picked up by OPL, even mid-game. Runs [xeRAbora](https://github.com/croissantpigbear/xerabora) alongside for RetroAchievements.
 
           **OPL Library**: rename games, edit game info by hand or fetch it (PS2 OPL CFG Database, then the libretro database for what it lacks), check games against Redump, compress ISOs to ZSO.
 
           Built on Open PS2 Loader, hacan359's OPL-RA and Rick Gaiser's Neutrino; see the README for credits.
           NOTES
           sed -i 's/^          //; s/OPL_COMMIT/'"$OPL_COMMIT"'/g' notes.md
-          gh release view "$TAG" >/dev/null 2>&1 && gh release delete "$TAG" --yes
+          gh release view "$TAG" >/dev/null 2>&1 && gh release delete "$TAG" --yes --cleanup-tag
           gh release create "$TAG" --title "UDPFS Server $TAG" --notes-file notes.md \
             built/OPL-RA-udpfs.ELF built/UDPFS-Server-windows.zip built/UDPFS-Server-mac.zip \
             built/thm_TrophyNight.zip built/thm_Shelf.zip

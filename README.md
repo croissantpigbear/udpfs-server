@@ -9,13 +9,19 @@ Two apps, for Windows and macOS, with Python included (nothing to install):
 
 - **UDPFS Server**: pick your OPL folder (DVD, CD, CFG, ART, VMC...) and
   press Start. Serves ISO, ZSO and CSO games, and runs
-  [xeRAbora](https://github.com/hacan359/xerabora) for RetroAchievements
+  [xeRAbora](https://github.com/croissantpigbear/xerabora) for RetroAchievements
   alongside.
 - **OPL Library**: rename games, edit or fetch their info for OPL's info
   screen, check them against Redump, compress ISOs to ZSO.
 
 Downloads: see [Releases](https://github.com/croissantpigbear/udpfs-server/releases)
 (the OPL ELF and two themes, Trophy Night and Shelf, are attached there too).
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/croissantpigbear/open-ps2-loader/udpfs/gfx/achievement-count.jpg" alt="The Trophy Night theme on a TV, with an achievement count" width="49%">
+  <img src="https://raw.githubusercontent.com/croissantpigbear/open-ps2-loader/udpfs/gfx/achievement-count-shelf.jpg" alt="The Shelf theme on a TV, with an achievement count" width="49%"><br>
+  <em>OPL's games list on a real PS2, with the achievement count of each game.</em>
+</p>
 
 ## Files
 
@@ -48,7 +54,7 @@ Downloads: see [Releases](https://github.com/croissantpigbear/udpfs-server/relea
   Ctrl+A ticks every game shown, so it works with Find). Fetch info and
   Compress act on the ticked games, or on all of them when none are ticked.
 - `udpfs_gui.pyw`: the window (Python standard library + tkinter). Windows,
-  macOS, Linux. It also runs [xeRAbora](https://github.com/hacan359/xerabora)
+  macOS, Linux. It also runs [xeRAbora](https://github.com/croissantpigbear/xerabora)
   (found next to the app, in Downloads or on the Desktop, or fetched with
   Download): started with `--server` alongside the UDPFS server, stopped
   with its `POST /quit`, its output in the same log, its status read from
@@ -78,7 +84,7 @@ launcher):
     ./build.sh      # -> dist/UDPFS-Server-windows.zip, dist/UDPFS-Server-mac.zip
 
 Or let GitHub make a release: Actions › Release › Run workflow, with a
-tag such as `v1.1`. It builds both apps, OPL-RA with UDPFS from the
+tag such as `v1.3`. It builds both apps, OPL-RA with UDPFS from the
 `udpfs` branch of [this Open-PS2-Loader fork](https://github.com/croissantpigbear/Open-PS2-Loader)
 and the two themes, and attaches them all. Running it again with the
 same tag replaces that release.
@@ -90,7 +96,8 @@ same tag replaces that release.
   RetroAchievements, which the UDPFS build is based on.
 - [Neutrino](https://github.com/rickgaiser/neutrino) by Rick Gaiser:
   UDPFS and the original `udpfs_server.py` and `compressed_iso`.
-- [xeRAbora](https://github.com/hacan359/xerabora) by hacan359.
+- [xeRAbora](https://github.com/hacan359/xerabora) by hacan359, and the
+  [fork of it](https://github.com/croissantpigbear/xerabora) that this build of OPL-RA goes with.
 - Game info: the [PS2 OPL CFG Database](https://github.com/Tom-Bruise/PS2-OPL-CFG-Database)
   (from ScreenScraper.fr) and [libretro-database](https://github.com/libretro/libretro-database)
   (from psxdatacenter.com); disc checksums from [Redump](http://redump.org)
